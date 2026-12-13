@@ -1,0 +1,2 @@
+vulture src tests vulture_whitelist.py: 3
+bandit -r tests: 1

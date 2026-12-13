@@ -1,0 +1,57 @@
+name: Static analysis and tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Run checks in order
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONUNBUFFERED: "1"
+      PYTHONUTF8: "1"
+      PY_COLORS: "0"
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-analysis.txt
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt -r requirements-analysis.txt
+
+      - name: Run the six checks and pytest
+        id: chain
+        run: python scripts/static_analysis.py
+
+      - name: Publish job summary
+        if: ${{ !cancelled() && steps.chain.outcome != 'skipped' }}
+        run: |
+          if [[ -f static-analysis.md ]]; then
+            cat static-analysis.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-analysis-report
+          path: static-analysis.md
+          if-no-files-found: error

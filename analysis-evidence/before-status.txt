@@ -1,0 +1,9 @@
+black 123
+flake8 1
+complexity 1
+pyrefly 1
+vulture 3
+bandit 1
+pytest 2
+vulture-tests 3
+bandit-tests 1
